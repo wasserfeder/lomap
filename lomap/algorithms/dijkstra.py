@@ -17,6 +17,7 @@
 # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 from __future__ import print_function
+from itertools import count
 
 __all__ = ['subset_to_subset_dijkstra_path_value', 'source_to_target_dijkstra',
 		'dijkstra_to_all']
@@ -216,12 +217,13 @@ def dijkstra_to_all(G, source, degen_paths = False, weight_key='weight'):
 
 	dist = {}	# dictionary of final distances
 	fringe=[] # use heapq with (distance,label) tuples
+	counter = count() # unique sequence count
 
 	if degen_paths:
 		# Allow degenerate paths
 		# Add zero length path from source to source
 		seen = {source:0}
-		heapq.heappush(fringe,(0,source))
+		heapq.heappush(fringe,(0, next(counter), source))
 		paths = {source:[source]}
 	else:
 		# Don't allow degenerate paths
@@ -232,10 +234,10 @@ def dijkstra_to_all(G, source, degen_paths = False, weight_key='weight'):
 			vw_dist = edgedata[weight_key]
 			paths[w] = [source, w]
 			seen[w] = vw_dist
-			heapq.heappush(fringe,(vw_dist,w))
+			heapq.heappush(fringe,(vw_dist, next(counter), w))
 
 	while fringe:
-		(d,v)=heapq.heappop(fringe)
+		d, _, v=heapq.heappop(fringe)
 
 		if v in dist:
 			continue # already searched this node.
@@ -251,7 +253,7 @@ def dijkstra_to_all(G, source, degen_paths = False, weight_key='weight'):
 			elif w not in seen or vw_dist < seen[w]:
 				seen[w] = vw_dist
 				paths[w] = paths[v]+[w]
-				heapq.heappush(fringe,(vw_dist,w))
+				heapq.heappush(fringe,(vw_dist, next(counter), w))
 
 	return (dist, paths)
 
@@ -312,6 +314,7 @@ def source_to_target_dijkstra(G, source, target, combine_fn='sum',
 
 	dist = {}	# dictionary of final distances
 	fringe=[] # use heapq with (distance,label) tuples
+	counter = count() # unique sequence count
 
 	if combine_fn == 'sum':
 		if degen_paths:
@@ -323,7 +326,7 @@ def source_to_target_dijkstra(G, source, target, combine_fn='sum',
 				# Add zero length path from source to source
 				paths = {source:[source]}	# dictionary of paths
 				seen = {source:0}
-				heapq.heappush(fringe,(0,source))
+				heapq.heappush(fringe,(0, next(counter), source))
 		else:
 			# Don't allow degenerate paths
 			# Add all neighbors of source to start the algorithm
@@ -333,10 +336,10 @@ def source_to_target_dijkstra(G, source, target, combine_fn='sum',
 				vw_dist = edgedata[weight_key]
 				paths[w] = [source, w]
 				seen[w] = vw_dist
-				heapq.heappush(fringe,(vw_dist,w))
+				heapq.heappush(fringe,(vw_dist, next(counter), w))
 
 		while fringe:
-			(d,v)=heapq.heappop(fringe)
+			d, _, v=heapq.heappop(fringe)
 
 			if v in dist:
 				continue # already searched this node.
@@ -357,7 +360,7 @@ def source_to_target_dijkstra(G, source, target, combine_fn='sum',
 				elif w not in seen or vw_dist < seen[w]:
 					seen[w] = vw_dist
 					paths[w] = paths[v]+[w]
-					heapq.heappush(fringe,(vw_dist,w))
+					heapq.heappush(fringe,(vw_dist, next(counter),w))
 
 		# Add inf cost to target if not in dist
 		if target not in dist.keys():

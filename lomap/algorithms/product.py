@@ -272,7 +272,7 @@ def ts_times_ts(ts_tuple):
                             for ts, ts_init in zip(ts_tuple, init_state)])
 
     # Finally, add the state
-    product_ts.g.add_node(init_state, {'prop': init_prop,
+    product_ts.g.add_node(init_state, **{'prop': init_prop,
                         'label': "{}\\n{}".format(init_state, list(init_prop))})
 
     # Start depth first search from the initial state
@@ -315,7 +315,7 @@ def ts_times_ts(ts_tuple):
                                        for ts, ns in zip(ts_tuple, next_state)])
 
                 # Add the new state
-                product_ts.g.add_node(next_state, {'prop': next_prop,
+                product_ts.g.add_node(next_state, **{'prop': next_prop,
                         'label': "{}\\n{}".format(next_state, list(next_prop))})
 
                 # Add transition w/ weight
@@ -607,7 +607,7 @@ def markov_times_markov(markov_tuple):
         mdp.init[flat_init_state] = init_prob
         # Add the state to the graph
         mdp.g.add_node(flat_init_state,
-                       {'prop': init_prop,
+                       **{'prop': init_prop,
                         'label': r'{}\n{:.2f}\n{}'.format(flat_init_state,
                                                 init_prob, list(init_prop))})
 
@@ -669,7 +669,7 @@ def markov_times_markov(markov_tuple):
 
                 # Add the new state
                 mdp.g.add_node(flat_next_state,
-                    {'prop': next_prop,
+                    **{'prop': next_prop,
                      'label': "{}\\n{}".format(flat_next_state,
                                                list(next_prop))})
 

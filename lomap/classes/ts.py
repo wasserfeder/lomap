@@ -60,8 +60,12 @@ class Ts(Model): #TODO: make independent of graph type
             # q is a tuple of the form (source, target, elapsed_time)
             source, target, elapsed_time = q
             # the last [0] is required because MultiDiGraph edges have keys
-            rem_time = self.g[source][target][0]['weight'] - elapsed_time
-            control = self.g[source][target][0].get('control', None)
+            if self.g.is_multigraph():
+                rem_time = self.g[source][target][0]['weight'] - elapsed_time
+                control = self.g[source][target][0].get('control', None)
+            else:
+                rem_time = self.g[source][target]['weight'] - elapsed_time
+                control = self.g[source][target].get('control', None)
             # Return a tuple of tuples
             return ((target, rem_time, control),)
         else:
